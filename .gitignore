@@ -1,0 +1,36 @@
+# --- secrets & local config (NEVER commit these) ---
+.env
+*.env
+!.env.example
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+demucs-env/
+
+# --- app data (generated at runtime) ---
+*.db
+*.sqlite
+*.sqlite3
+splitter_web.db
+web_stems/
+separated/
+downloads/
+
+# --- model files & caches (large) ---
+audio-separator-models/
+*.ckpt
+*.pth
+*.onnx
+*.safetensors
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
