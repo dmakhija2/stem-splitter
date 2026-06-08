@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stem Splitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0d0a; --panel:#15170f; --line:#2a2d20;
+    --ink:#e9ead8; --dim:#8e9176; --accent:#c2f04a; --danger:#ff6b5e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    background-image:radial-gradient(120% 80% at 50% -10%, #1a1d12 0%, var(--bg) 55%);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:42px 22px 80px}
+  header{display:flex; align-items:center; justify-content:space-between; margin-bottom:38px}
+  .logo{display:flex; align-items:center; gap:14px}
+  .bars{display:flex; gap:3px; align-items:flex-end; height:30px}
+  .bars span{width:4px; background:var(--accent); border-radius:2px; animation:eq 1.1s ease-in-out infinite}
+  .bars span:nth-child(1){height:40%; animation-delay:0s}
+  .bars span:nth-child(2){height:100%; animation-delay:.15s}
+  .bars span:nth-child(3){height:62%; animation-delay:.3s}
+  .bars span:nth-child(4){height:85%; animation-delay:.45s}
+  @keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+  h1{font-family:"Syne",sans-serif; font-weight:800; font-size:24px; letter-spacing:-.02em; margin:0}
+  h1 small{display:block; font-family:"IBM Plex Mono"; font-weight:400; font-size:11px; color:var(--dim); letter-spacing:.18em; text-transform:uppercase}
+  .who{font-size:12px; color:var(--dim); text-align:right}
+  .who a{color:var(--accent); text-decoration:none}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px}
+  .hero{text-align:center; padding:54px 24px}
+  .hero h2{font-family:"Syne"; font-weight:800; font-size:34px; line-height:1.05; margin:0 0 14px; letter-spacing:-.03em}
+  .hero p{color:var(--dim); margin:0 auto 30px; max-width:42ch; font-size:13px; line-height:1.7}
+  .oauth{display:flex; flex-direction:column; gap:12px; max-width:300px; margin:0 auto}
+  .btn{display:flex; align-items:center; justify-content:center; gap:10px; padding:13px 18px; border-radius:11px;
+    border:1px solid var(--line); background:#10120b; color:var(--ink); font-family:inherit; font-size:13px;
+    font-weight:500; text-decoration:none; cursor:pointer; transition:.15s}
+  .btn:hover{border-color:var(--accent); transform:translateY(-1px)}
+  .btn svg{width:18px; height:18px}
+  label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--dim); margin:0 0 7px}
+  input[type=text],input[type=url]{width:100%; padding:12px 14px; background:#0c0e08; border:1px solid var(--line);
+    border-radius:10px; color:var(--ink); font-family:inherit; font-size:13px; margin-bottom:16px}
+  input:focus{outline:none; border-color:var(--accent)}
+  .go{width:100%; background:var(--accent); color:#13160a; border:none; font-weight:600; padding:14px;
+    border-radius:10px; cursor:pointer; font-family:inherit; font-size:13px; letter-spacing:.02em; transition:.15s}
+  .go:hover{filter:brightness(1.08)}
+  .go:disabled{opacity:.5; cursor:not-allowed}
+  .listhead{display:flex; align-items:baseline; justify-content:space-between; margin:34px 4px 14px}
+  .listhead h3{font-family:"Syne"; font-weight:600; font-size:14px; letter-spacing:.04em; text-transform:uppercase; color:var(--dim); margin:0}
+  .track{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; background:#10120b}
+  .track .top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .topright{display:flex; align-items:center; gap:10px; flex-shrink:0}
+  .del{background:none; border:1px solid var(--line); color:var(--dim); width:27px; height:27px; border-radius:7px; cursor:pointer; font-size:13px; line-height:1; padding:0; transition:.15s}
+  .del:hover{border-color:var(--danger); color:var(--danger)}
+  .track .name{font-weight:500; font-size:14px; word-break:break-word}
+  .owner{display:inline-block; margin-top:5px; font-size:11px; color:var(--dim); letter-spacing:.04em}
+  .owner::before{content:"◴ "; color:var(--accent)}
+  .adminflag{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#13160a; background:var(--accent); padding:3px 8px; border-radius:6px; margin-left:8px}
+  .badge{font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:5px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0}
+  .b-queued{background:#23260f; color:#d9d77a}
+  .b-processing{background:#1a2419; color:var(--accent)}
+  .b-done{background:#14250f; color:var(--accent)}
+  .b-error{background:#2a1210; color:var(--danger)}
+  .spin{display:inline-block; width:9px; height:9px; border:2px solid currentColor; border-right-color:transparent;
+    border-radius:50%; margin-right:6px; vertical-align:-1px; animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .stems{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .stemlist{margin-top:14px; display:flex; flex-direction:column; gap:14px}
+  .stemrow{border:1px solid var(--line); border-radius:11px; padding:12px 13px; background:#0c0e08}
+  .stemhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:9px}
+  .stemkind{font-size:12px; font-weight:600; letter-spacing:.03em; color:var(--ink)}
+  .dl{font-size:11px; color:var(--dim); text-decoration:none; transition:.15s}
+  .dl:hover{color:var(--accent)}
+  .dl .sz{opacity:.7}
+  .player{width:100%; height:38px; display:block; border-radius:8px}
+  .stem{display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--line);
+    border-radius:9px; text-decoration:none; color:var(--ink); font-size:12px; transition:.15s}
+  .stem:hover{border-color:var(--accent); color:var(--accent)}
+  .stem .sz{color:var(--dim); font-size:10px}
+  .err{color:var(--danger); font-size:12px; margin-top:10px; line-height:1.5; word-break:break-word}
+  .prog{margin-top:14px}
+  .prog-label{font-size:11px; color:var(--accent); letter-spacing:.04em; margin-bottom:7px; display:flex; justify-content:space-between}
+  .prog-label .pct{color:var(--dim)}
+  .bar{height:6px; background:#0c0e08; border:1px solid var(--line); border-radius:6px; overflow:hidden; position:relative}
+  .fill{height:100%; background:var(--accent); border-radius:6px; transition:width .6s ease}
+  .fill.indet{width:35%; position:absolute; animation:slide 1.3s ease-in-out infinite}
+  @keyframes slide{0%{left:-35%}100%{left:100%}}
+  .empty{color:var(--dim); font-size:13px; text-align:center; padding:30px}
+  .foot{margin-top:40px; font-size:11px; color:var(--dim); text-align:center; line-height:1.7}
+  .disclaimer{max-width:520px; margin:28px auto 0; font-size:11px; line-height:1.75; color:var(--dim); border-top:1px solid var(--line); padding-top:18px; text-align:left}
+  .disclaimer strong{color:var(--ink)}
+  .disclaimer-mini{font-size:11px; color:var(--dim); line-height:1.65; margin:14px 4px 0}
+  .disclaimer-mini strong{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="bars"><span></span><span></span><span></span><span></span></div>
+      <h1>Stem Splitter<small>vocals · instrumental</small></h1>
+    </div>
+    <div class="who" id="who"></div>
+  </header>
+
+  <!-- Signed out -->
+  <div id="view-login" class="card hero" style="display:none">
+    <h2>Isolate any track<br>into clean stems.</h2>
+    <p>Sign in, paste a link, and get the vocals and instrumental split out — processed privately and saved to your own library.</p>
+    <div class="oauth">
+      <a class="btn" href="/login/google">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>
+        Continue with Google
+      </a>
+      <a class="btn" href="/login/facebook">
+        <svg viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.52c-1.49 0-1.96.93-1.96 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/></svg>
+        Continue with Facebook
+      </a>
+    </div>
+    <div class="disclaimer">
+      <strong>Demo &amp; trial use only.</strong> This site is a trial application built to demonstrate the power of AI audio separation. It is provided "as is," for personal evaluation only, with no warranty of any kind. Nuvam is not responsible for how this service is used or for any results it produces. <strong>You are solely responsible for the content you submit</strong> — only process audio or video that you own or have the rights to, and do not submit copyrighted material you are not authorized to use. By signing in and using this service, you accept these terms.
+    </div>
+  </div>
+
+  <!-- Signed in -->
+  <div id="view-app" style="display:none">
+    <div class="card">
+      <label for="name">Track name</label>
+      <input id="name" type="text" placeholder="e.g. Bohemian Rhapsody (live)">
+      <label for="url">Source URL</label>
+      <input id="url" type="url" placeholder="https://...">
+      <button class="go" id="submit">Split into stems</button>
+      <p class="disclaimer-mini"><strong>Demo only.</strong> You are responsible for the rights to anything you submit — don't process copyrighted material you aren't authorized to use. Nuvam accepts no responsibility for use or results.</p>
+    </div>
+
+    <div class="listhead"><h3>Your library</h3><span id="count" class="who"></span></div>
+    <div id="tracks"></div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let pollTimer = null;
+
+function fmtSize(b){
+  if(!b) return "";
+  const u=["B","KB","MB","GB"]; let i=0; while(b>=1024&&i<u.length-1){b/=1024;i++;}
+  return b.toFixed(b<10&&i>0?1:0)+u[i];
+}
+function badge(status){
+  const map={queued:["b-queued","Queued"],processing:["b-processing","Processing"],
+             done:["b-done","Ready"],error:["b-error","Failed"]};
+  const [cls,txt]=map[status]||["b-queued",status];
+  const sp = status==="processing"||status==="queued" ? '<span class="spin"></span>' : '';
+  return `<span class="badge ${cls}">${sp}${txt}</span>`;
+}
+function escapeHtml(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function renderTracks(tracks){
+  const box = $("#tracks");
+  $("#count").textContent = tracks.length ? tracks.length+" track"+(tracks.length>1?"s":"") : "";
+  if(!tracks.length){ box.innerHTML = '<div class="empty">No tracks yet. Add one above.</div>'; return; }
+  box.innerHTML = tracks.map(t=>{
+    let inner = "";
+    if(t.status==="done" && t.stems.length){
+      inner = '<div class="stemlist">'+t.stems.map(s=>
+        `<div class="stemrow">
+           <div class="stemhead"><span class="stemkind">${escapeHtml(s.kind)}</span>
+             <a class="dl" href="/download/${s.id}">⬇ Download <span class="sz">${fmtSize(s.size)}</span></a></div>
+           <audio class="player" controls preload="none" src="/stream/${s.id}"></audio>
+         </div>`
+      ).join("")+'</div>';
+    } else if(t.status==="error"){
+      inner = `<div class="err">${escapeHtml(t.error||"Something went wrong.")}</div>`;
+    } else if(t.status==="processing"){
+      const phase = escapeHtml(t.phase || "Working…");
+      const hasPct = typeof t.progress === "number";
+      const pct = hasPct ? Math.max(2, Math.min(100, t.progress)) : null;
+      inner = `<div class="prog">
+        <div class="prog-label"><span>${phase}</span>${hasPct?`<span class="pct">${pct}%</span>`:""}</div>
+        <div class="bar">${hasPct?`<div class="fill" style="width:${pct}%"></div>`:`<div class="fill indet"></div>`}</div>
+      </div>`;
+    } else if(t.status==="queued"){
+      inner = `<div class="prog"><div class="prog-label"><span>Waiting in queue…</span></div>
+        <div class="bar"><div class="fill indet"></div></div></div>`;
+    }
+    return `<div class="track"><div class="top"><div class="name">${escapeHtml(t.name)}${t.owner?`<div class="owner">${escapeHtml(t.owner)}</div>`:""}</div><div class="topright">${badge(t.status)}<button class="del" data-id="${t.id}" title="Delete track">✕</button></div></div>${inner}</div>`;
+  }).join("");
+}
+
+async function loadTracks(){
+  const r = await fetch("/api/tracks");
+  if(!r.ok) return;
+  const data = await r.json();
+  document.querySelector(".listhead h3").textContent = data.is_admin ? "All tracks" : "Your library";
+  renderTracks(data.tracks);
+  const busy = data.tracks.some(t=>t.status==="queued"||t.status==="processing");
+  clearTimeout(pollTimer);
+  if(busy) pollTimer = setTimeout(loadTracks, 1500);
+}
+
+async function deleteTrack(id){
+  if(!confirm("Delete this track and its stems? This can't be undone.")) return;
+  const r = await fetch(`/api/tracks/${id}`, {method:"DELETE"});
+  if(r.ok){ loadTracks(); }
+  else {
+    const d = await r.json().catch(()=>({}));
+    alert(d.error || "Could not delete this track.");
+  }
+}
+
+// Delegated so it keeps working after the list re-renders on each poll.
+$("#tracks").addEventListener("click", e=>{
+  const btn = e.target.closest(".del");
+  if(btn) deleteTrack(btn.dataset.id);
+});
+
+$("#submit").addEventListener("click", async ()=>{
+  const url = $("#url").value.trim();
+  const name = $("#name").value.trim();
+  if(!url){ $("#url").focus(); return; }
+  const btn = $("#submit"); btn.disabled = true; btn.textContent = "Queuing…";
+  try{
+    const r = await fetch("/api/tracks",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url,name})});
+    const data = await r.json();
+    if(!r.ok){ alert(data.error||"Could not queue track."); }
+    else { $("#url").value=""; $("#name").value=""; loadTracks(); }
+  } finally { btn.disabled=false; btn.textContent="Split into stems"; }
+});
+
+async function init(){
+  const r = await fetch("/api/me");
+  if(r.ok){
+    const me = await r.json();
+    $("#who").innerHTML = `${escapeHtml(me.name||me.email||"")}${me.is_admin?'<span class="adminflag">admin</span>':''} · <a href="/logout">sign out</a>`;
+    $("#view-app").style.display="block";
+    $("#foot").textContent = "Stems are processed on a single machine and stored privately to your account.";
+    loadTracks();
+  } else {
+    $("#view-login").style.display="block";
+  }
+}
+init();
+</script>
+</body>
+</html>
